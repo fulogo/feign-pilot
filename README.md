@@ -4,7 +4,7 @@
 
 **作者** [FeignPilot](https://github.com/fulogo) · **许可证** [Apache License 2.0](LICENSE)
 
-一个面向 Java 项目的 IntelliJ IDEA 插件。在同一项目的不同模块间查找 Spring Cloud OpenFeign 和 Spring MVC 端点。功能参考 [FeignClient Assistant With RequestX](https://github.com/lltopk/feignx-plugin)，独立实现。
+一个面向 Java 项目的 IntelliJ IDEA 插件。在同一项目的不同模块间查找 Spring Cloud OpenFeign 和 Spring MVC 端点。
 
 ## 本地安装和使用
 
