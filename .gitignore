@@ -1,0 +1,13 @@
+.idea/
+.gradle/
+build/
+*.iml
+out/
+.env
+.env.*
+*.key
+*.pem
+*.p12
+local.properties
+gradle.properties
+.DS_Store

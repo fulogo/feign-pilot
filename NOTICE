@@ -1,0 +1,6 @@
+FeignPilot
+Copyright 2026 FeignPilot contributors
+
+The source distribution includes the Gradle Wrapper 9.2.0 from Gradle, Inc.,
+distributed under the Apache License, Version 2.0.
+The Gradle Wrapper is not included in the installable plugin.

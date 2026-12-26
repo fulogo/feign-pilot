@@ -1,0 +1,45 @@
+name: Build FeignPilot
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      IDEA_VERSION: 2026.2.3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Prepare IntelliJ IDEA SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          archive="idea-$IDEA_VERSION.tar.gz"
+          url="https://download.jetbrains.com/idea/$archive"
+          curl -fsSL --retry 3 "$url.sha256" -o checksum
+          curl -fsSL --retry 3 "$url" -o "$archive"
+          echo "$(awk 'NR==1 {print $1}' checksum)  $archive" | sha256sum -c -
+          mkdir sdk
+          tar -xzf "$archive" --strip-components=1 -C sdk --wildcards '*/lib/*' '*/bin/idea.properties' '*/product-info.json' '*/build.txt'
+          echo "IDEA_HOME=$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
+      - name: Test and package
+        run: ./gradlew --no-daemon buildPlugin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FeignPilot
+          path: build/distributions/FeignPilot-*.zip
+          if-no-files-found: error

@@ -1,0 +1,45 @@
+plugins { id 'java' }
+
+version = '0.2.1'
+jar {
+    into('META-INF') { from 'LICENSE', 'NOTICE' }
+}
+def ide = providers.gradleProperty('ideaHome').orElse(providers.environmentVariable('IDEA_HOME')).orNull
+if (!ide || !file("$ide/plugins/java/lib").isDirectory()) {
+    throw new GradleException('Set IDEA_HOME to the IntelliJ IDEA installation directory')
+}
+def sdk = files(fileTree("$ide/lib") { include '*.jar' },
+                fileTree("$ide/plugins/java/lib") { include '*.jar', 'modules/intellij.java.indexing.jar' })
+def psiSdk = fileTree("$ide/plugins/Kotlin/kotlinc/lib") { include '*.jar' }
+dependencies {
+    compileOnly sdk
+    testImplementation psiSdk
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+    options.compilerArgs += ['-proc:none']
+}
+tasks.register('routeTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.feignpilot.RouteTest'
+}
+tasks.register('psiTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    systemProperty 'idea.home.path', ide
+    mainClass = 'io.github.feignpilot.PsiTest'
+}
+test {
+    // Both suites run as standalone Java programs without JUnit.
+    dependsOn routeTest, psiTest
+    exclude '**/*'
+    failOnNoDiscoveredTests = false
+}
+tasks.register('buildPlugin', Zip) {
+    dependsOn check
+    archiveFileName = "FeignPilot-${project.version}.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    into('FeignPilot/lib') { from jar }
+}

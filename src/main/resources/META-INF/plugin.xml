@@ -1,0 +1,24 @@
+<idea-plugin url="https://github.com/fulogo/feign-pilot">
+    <id>io.github.feignpilot</id>
+    <name>FeignPilot</name>
+    <vendor url="https://github.com/fulogo">FeignPilot</vendor>
+    <version>0.2.1</version>
+    <idea-version since-build="262"/>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.java</depends>
+    <description><![CDATA[
+      Navigate between Java Spring Cloud OpenFeign clients and Spring MVC controllers across project modules.
+      Search endpoints by HTTP method, path or Java name, copy paths and prepare HTTP Client requests locally.
+      Ctrl-click to navigate to Java service implementations, or inspect the call chain from the gutter menu.
+      <p>支持 Feign 与 Controller 双向跳转、业务实现定位、调用链、接口搜索、路径复制和 HTTP 请求模板。</p>
+    ]]></description>
+    <change-notes><![CDATA[
+        <p>Navigate to service implementations with Ctrl-click, inspect call chains and copy mapped paths from the gutter menu.</p>
+        <p>Open-source distribution with Apache License 2.0 and links to the project repository.</p>
+    ]]></change-notes>
+    <extensions defaultExtensionNs="com.intellij">
+        <codeInsight.lineMarkerProvider language="JAVA" implementationClass="io.github.feignpilot.RouteMarker"/>
+        <toolWindow id="FeignPilot" anchor="right" icon="/icons/pilot.svg"
+                    factoryClass="io.github.feignpilot.EndpointWindow"/>
+    </extensions>
+</idea-plugin>
