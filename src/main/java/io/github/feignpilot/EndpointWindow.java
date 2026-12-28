@@ -15,6 +15,18 @@ import java.util.List;
 import java.util.Locale;
 
 public final class EndpointWindow implements ToolWindowFactory, DumbAware {
+    static void settingsChanged(Project project) {
+        var window = ToolWindowManager.getInstance(project).getToolWindow("FeignPilot");
+        var manager = window == null ? null : window.getContentManagerIfCreated();
+        if (manager == null) return;
+        for (var content : manager.getContents()) {
+            if (content.getComponent() instanceof Browser panel) {
+                panel.configure();
+                panel.refresh();
+            }
+        }
+    }
+
     @Override public void createToolWindowContent(Project project, ToolWindow window) {
         var panel = new Browser(project);
         window.getContentManager().addContent(ContentFactory.getInstance().createContent(panel, "", false));
@@ -25,10 +37,13 @@ public final class EndpointWindow implements ToolWindowFactory, DumbAware {
         private final Project project;
         private final JBList<Route> list = new JBList<>();
         private final JTextField search = new JTextField();
+        private final JPanel environment = new JPanel(new BorderLayout());
+        private final JLabel caption = new JLabel();
         private final JLabel status = new JLabel();
         private final JButton refresh = new JButton("刷新");
         private final JButton open = new JButton("定位");
         private final JButton path = new JButton("复制路径");
+        private final JButton url = new JButton("复制 URL");
         private final JButton http = new JButton("复制 HTTP");
         private List<Route> all = List.of();
         private int revision;
@@ -39,25 +54,28 @@ public final class EndpointWindow implements ToolWindowFactory, DumbAware {
             this.project = project;
             setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
             JPanel top = new JPanel(new BorderLayout(4, 4));
-            top.add(new JLabel("搜索路径、方法名、GET、Feign 或 MVC"), BorderLayout.NORTH);
+            top.add(caption, BorderLayout.NORTH);
             top.add(search);
             top.add(refresh, BorderLayout.EAST);
             top.add(status, BorderLayout.SOUTH);
-            add(top, BorderLayout.NORTH);
+            var header = new JPanel(new BorderLayout(0, 6));
+            header.add(environment, BorderLayout.NORTH);
+            header.add(top);
+            add(header, BorderLayout.NORTH);
             list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
             // Keep Swing from measuring every endpoint during layout.
             list.setFixedCellWidth(list.getFontMetrics(list.getFont()).charWidth('M') * 110);
             list.setFixedCellHeight(list.getFontMetrics(list.getFont()).getHeight() + 9);
             list.getEmptyText().setText("暂无端点");
             add(new JBScrollPane(list));
-            JPanel buttons = new JPanel(new GridLayout(1, 3, 3, 0));
-            for (var button : List.of(open, path, http)) {
+            JPanel buttons = new JPanel(new GridLayout(2, 2, 3, 0));
+            for (var button : List.of(open, path, url, http)) {
                 button.setEnabled(false);
                 buttons.add(button);
             }
             add(buttons, BorderLayout.SOUTH);
             list.addListSelectionListener(e -> {
-                for (var button : List.of(open, path, http)) button.setEnabled(!list.isSelectionEmpty());
+                for (var button : List.of(open, path, url, http)) button.setEnabled(!list.isSelectionEmpty());
             });
             list.addMouseListener(new MouseAdapter() {
                 @Override public void mouseClicked(MouseEvent e) {
@@ -81,7 +99,9 @@ public final class EndpointWindow implements ToolWindowFactory, DumbAware {
                 }, this::failed);
             });
             path.addActionListener(e -> copy(list.getSelectedValue().path(), "路径已复制"));
-            http.addActionListener(e -> copy(list.getSelectedValue().request(), "已复制到剪贴板，请在 .http 中设置 baseUrl 和参数"));
+            url.addActionListener(e -> copy(list.getSelectedValue().url(Environments.base(project)), "已复制 URL 模板"));
+            configure();
+            http.addActionListener(e -> copy(list.getSelectedValue().request(Feature.ENV.enabled() ? Environments.base(project) : Environments.TEMPLATE), "已复制 HTTP 模板，请补齐变量和参数"));
             refresh.addActionListener(e -> refresh());
             Timer delay = new Timer(160, e -> filter());
             delay.setRepeats(false);
@@ -90,16 +110,28 @@ public final class EndpointWindow implements ToolWindowFactory, DumbAware {
             });
         }
 
+        private void configure() {
+            boolean enabled = Feature.ENV.enabled();
+            url.setVisible(enabled);
+            environment.removeAll();
+            if (enabled) environment.add(Environments.toolbar(project));
+            environment.setVisible(enabled);
+            caption.setText(Feature.SEARCH.enabled() ? "搜索中文描述、路径、方法或请求方式" : "搜索路径、方法或请求方式");
+            revalidate();
+            repaint();
+        }
+
         private void copy(String value, String message) {
             CopyPasteManager.getInstance().setContents(new StringSelection(value));
             status.setText(message);
         }
 
         void refresh() {
-            revision++;
+            int request = ++revision;
             refresh.setEnabled(false);
             status.setText(DumbService.isDumb(project) ? "等待 IDEA 索引完成…" : "正在读取项目端点…");
             RouteIndex.run(project, () -> RouteIndex.get(project), catalog -> {
+                if (request != revision) return;
                 all = catalog.all;
                 skipped = catalog.skipped;
                 refresh.setEnabled(true);
@@ -117,11 +149,8 @@ public final class EndpointWindow implements ToolWindowFactory, DumbAware {
             int token = ++revision;
             var routes = all;
             var words = search.getText().strip().toLowerCase(Locale.ROOT).split("\\s+");
-            RouteIndex.run(project, () -> routes.stream().filter(r -> {
-                String label = r.toString().toLowerCase(Locale.ROOT);
-                for (String word : words) if (!label.contains(word)) return false;
-                return true;
-            }).toArray(Route[]::new), matches -> {
+            boolean descriptions = Feature.SEARCH.enabled();
+            RouteIndex.run(project, () -> routes.stream().filter(r -> r.matches(words, descriptions)).toArray(Route[]::new), matches -> {
                 if (revision != token) return;
                 list.setListData(matches);
                 String count = routes.isEmpty() ? "未找到 Java 端点，请检查项目模块" : matches.length + " / " + routes.size() + " 个端点";

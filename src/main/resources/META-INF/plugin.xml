@@ -2,7 +2,7 @@
     <id>io.github.feignpilot</id>
     <name>FeignPilot</name>
     <vendor url="https://github.com/fulogo">FeignPilot</vendor>
-    <version>0.2.1</version>
+    <version>1.0.0</version>
     <idea-version since-build="262"/>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.java</depends>
@@ -13,11 +13,23 @@
       <p>支持 Feign 与 Controller 双向跳转、业务实现定位、调用链、接口搜索、路径复制和 HTTP 请求模板。</p>
     ]]></description>
     <change-notes><![CDATA[
-        <p>Navigate to service implementations with Ctrl-click, inspect call chains and copy mapped paths from the gutter menu.</p>
-        <p>Open-source distribution with Apache License 2.0 and links to the project repository.</p>
+        <p>1.0.0 keeps basic navigation and path copying ready to use. Enable optional features individually in Settings → Tools → FeignPilot. Advanced analysis is off by default.</p>
+        <p>在设置 → 工具 → FeignPilot 按需开启扩展功能。支持一键关闭全部扩展。</p>
+        <p>Generate Feign clients from controllers, switch local request environments and inspect endpoint change impact across Java callers.</p>
+        <p>Explore multi-level Java and Feign calls in a navigable tree. Copy text or Mermaid, compare HTTP contracts and enable optional gutter warnings.</p>
+        <p>Preview endpoint summaries, search by Chinese descriptions, list Java callers of Feign methods and prioritize matching service names.</p>
+        <p>Navigate from service methods to directly calling controllers and matching Feign clients using the purple arrow. Shift-click to copy HTTP paths.</p>
+        <p>Show path copy actions while routes and direct implementations are matched in the background. Reuse unchanged literal mappings.</p>
+        <p>Click an unlinked endpoint to copy its path, or Shift-click any marker. Copy HTTP methods and request templates from the gutter menu.</p>
+        <p>Choose copy icons, directional arrows or hidden markers under Settings → Tools → FeignPilot.</p>
     ]]></change-notes>
     <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable parentId="tools" id="io.github.feignpilot.settings"
+                                 displayName="FeignPilot" instance="io.github.feignpilot.PilotSettings"/>
         <codeInsight.lineMarkerProvider language="JAVA" implementationClass="io.github.feignpilot.RouteMarker"/>
+        <codeInsight.lineMarkerProvider language="JAVA" implementationClass="io.github.feignpilot.ReverseMarker"/>
+        <toolWindow id="FeignPilot Trace" anchor="bottom" icon="/icons/pilot.svg"
+                    factoryClass="io.github.feignpilot.TraceWindow"/>
         <toolWindow id="FeignPilot" anchor="right" icon="/icons/pilot.svg"
                     factoryClass="io.github.feignpilot.EndpointWindow"/>
     </extensions>

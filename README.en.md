@@ -6,19 +6,51 @@ Navigate from a Java OpenFeign client to its Spring MVC controller and the servi
 
 ## Install
 
-Build the ZIP as described below. A [GitHub Actions template](docs/build.yml.example) is included for maintainers to enable in .github/workflows/build.yml. Select **Settings → Plugins → ⚙ → Install Plugin from Disk** and choose the intact `FeignPilot-0.2.1.zip`. Enable Java support and wait for indexing.
+Build the ZIP as described below. A [GitHub Actions template](docs/build.yml.example) is included for maintainers to enable in .github/workflows/build.yml. Select **Settings → Plugins → ⚙ → Install Plugin from Disk** and choose the intact `FeignPilot-1.0.0.zip`. Enable Java support and wait for indexing.
 
-## Use the blue arrows
+## Optional features
+
+Open **Settings → Tools → FeignPilot** and enable the features you need. Eleven options cover reverse service navigation, hover details, caller lookup, description search, service ranking, call trees, manual checks, automatic warnings, generation, environments and impact analysis. New installations start with all eleven off. Automatic warnings also expose the manual report. Use **Disable all optional features** and apply to return to basic navigation, copying and search. Saved environment addresses are retained. The sections below assume the relevant features are enabled.
+
+## Client generation, request environments and change impact
+
+- Right-click a Controller marker and choose **生成 Feign 接口…** to preview the method or the whole controller. Choose a Java package, edit the service and interface names, then copy the preview or create a new Java file. Existing files cannot be overwritten. Check skipped bindings and module dependencies before use.
+- In the FeignPilot tool window, open **管理环境** and enter one entry per line, such as `Local=http://localhost:8080`. Choose a base URL for copied HTTP and URL templates or select `{{baseUrl}}` to keep a placeholder. Settings are local to the project. Keep credentials out of URLs.
+- Under **接口变更**, choose **记录变更前快照** before editing and **分析变更影响** after editing the same mapped method. Compare declarations, previous and current matches, and direct Java callers. Without a snapshot the report shows current candidates. Up to ten snapshots are held in memory per project session. Deleted methods, external consumers and runtime dispatch may be missed.
+
+## Call tree and contract checks
+
+Right-click a Feign, controller or service marker and select **查看完整调用链**. The bottom **FeignPilot Trace** window shows a navigable tree of project Java calls, interface implementations and Feign targets. Click a method to open its source. Copy the tree as text or Mermaid. Traversal marks cycles and stops at depth 16 or 250 method nodes. Multiple implementations are static candidates. Callbacks and runtime dispatch can be missed.
+
+Choose **检查接口一致性** on an HTTP marker to compare Feign and MVC methods. The report covers HTTP verbs, path variables, explicit request parameters and bodies, and Java return types. When verbs differ, the checker can still find same-path candidates. Optional automatic warnings under **Settings → Tools → FeignPilot** are off by default. A warning indicates a declaration difference, which may still be compatible at runtime. DTO fields, required flags, defaults and serialization rules are outside the scope of these checks.
+
+## Endpoint discovery
+
+Hover over an HTTP marker to preview its path, description, service and related methods. Search the tool window for Chinese descriptions from OpenAPI, Swagger or JavaDoc alongside service names and request details. Right-click a Feign marker and select **查看 Feign 调用方** to locate Java calls and method references on demand.
+
+When routes collide, matching service names appear first. Controller hints come from simple `spring.application.name` entries in application or bootstrap properties and YAML under `src/main/resources`. All candidates remain available. Profile overrides and external configuration are not resolved.
+
+## Reverse navigation
+
+A purple arrow marks a Java service method called directly by a mapped controller. Click to open the caller, Shift-click to copy the HTTP path, or right-click to inspect the reverse chain and matching Feign clients. Multiple callers open a chooser. Hover for an endpoint count and path preview. Toggle this feature separately in **Settings → Tools → FeignPilot**.
+
+The background lookup checks method signatures across the project for types annotated with `@Service` or named with a Service, ServiceImpl, Manager or Facade suffix. Calls via an interface can match multiple implementations. Nested callbacks and indirect calls through other services are excluded.
+
+## Gutter actions
+
+While matching runs in the background, click the temporary copy icon to copy the path. Navigation arrows appear when a target is confirmed. Hidden mode suppresses temporary markers. During indexing only literal mappings are eligible.
 
 | Gesture | Result |
 | --- | --- |
-| Click | Open the matching controller or client. Choose a destination when multiple methods match. |
+| Click the blue arrows | Navigate to the matching controller, client or direct server implementation. |
+| Click an unlinked marker | Copy the path. Choose a path if the method declares multiple mappings. |
+| Shift + click | Copy the current path from any visible marker. |
 | Ctrl + click | Find direct Java implementations or follow one level of service calls from a controller. |
-| Right-click | Choose a destination, inspect call chains or copy a full path including class and method prefixes. |
+| Right-click | Choose an available destination, inspect call chains or copy the path, method and path, or HTTP request template. |
 
 For example, a client with `path="/api"` and `@GetMapping("/users/{id}")` matches a controller with `@RequestMapping("/api/users")` and `@GetMapping("/{key}")`. Copying the client path preserves `/api/users/{id}`.
 
-Unlinked endpoints remain searchable in the **FeignPilot** tool window. Enter words such as `GET users`, then double-click a row to open the Java method. Refresh after editing. Copy an HTTP template into a .http file and supply the base URL, parameters and body before running it yourself.
+Under **Settings → Tools → FeignPilot**, choose a copy icon (default), directional arrows or hidden markers for unlinked endpoints. You can also disable copy feedback or service navigation. Unlinked endpoints remain searchable in the **FeignPilot** tool window. Enter words such as `GET users`, then double-click a row to open the Java method. Refresh after editing. Copy an HTTP template into a .http file and supply the base URL, parameters and body before running it yourself.
 
 ## Scope and privacy
 

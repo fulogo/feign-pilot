@@ -12,6 +12,15 @@ import java.util.*;
 final class ServiceNavigator {
     enum Mode { ENDPOINT, IMPLEMENTATION, CHAIN }
 
+    record Availability(boolean implementation, boolean chain) {}
+
+    Availability availability(PsiMethod source) {
+        // Resolve one level once for both menu items. A controller alone is not a chain.
+        var steps = find(source, Mode.CHAIN);
+        return new Availability(!primary.isEmpty() || !secondary.isEmpty(),
+                steps.stream().anyMatch(step -> !source.equals(step.pointer().getElement())));
+    }
+
     record Choice(String label, SmartPsiElementPointer<PsiMethod> pointer) {
         @Override public String toString() { return label; }
         void open() {
@@ -53,7 +62,7 @@ final class ServiceNavigator {
         return file != null && scope.contains(file) && !method.hasModifierProperty(PsiModifier.ABSTRACT);
     }
 
-    private PsiMethod methodAt(Route route) {
+    PsiMethod methodAt(Route route) {
         var file = VirtualFileManager.getInstance().findFileByUrl(route.file());
         var psi = file == null ? null : PsiManager.getInstance(project).findFile(file);
         if (psi == null) return null;
@@ -65,7 +74,7 @@ final class ServiceNavigator {
         return display(method, false);
     }
 
-    private static String display(PsiMethod method, boolean compact) {
+    static String display(PsiMethod method, boolean compact) {
         var owner = method.getContainingClass();
         String type = owner == null ? "" : Objects.toString(owner.getQualifiedName(), owner.getName());
         if (compact && owner != null) type = owner.getName();
@@ -90,16 +99,20 @@ final class ServiceNavigator {
         if (routes.isEmpty()) return List.of();
         boolean client = routes.getFirst().client();
         var endpoints = new LinkedHashSet<PsiMethod>();
+        Map<PsiMethod, String> services = new HashMap<>();
         if (client || mode == Mode.ENDPOINT) {
             for (var route : RouteIndex.get(project).targets(routes)) {
                 var target = methodAt(route);
-                if (target != null) endpoints.add(target);
+                if (target != null) {
+                    endpoints.add(target);
+                    if (!route.service().isBlank()) services.put(target, "[" + route.service() + "] ");
+                }
             }
         } else endpoints.add(source);
 
         if (mode == Mode.ENDPOINT) {
             if (client && endpoints.isEmpty()) endpoints.addAll(direct(source));
-            return endpoints.stream().map(m -> choice(display(m), m)).toList();
+            return endpoints.stream().map(m -> choice(services.getOrDefault(m, "") + display(m), m)).toList();
         }
 
         String start = display(source, true);
