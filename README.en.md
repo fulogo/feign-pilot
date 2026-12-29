@@ -4,6 +4,8 @@
 
 Navigate from a Java OpenFeign client to its Spring MVC controller and the service method it calls, across modules in the same IntelliJ IDEA project.
 
+**[Download FeignPilot 1.0.0 ZIP](https://github.com/fulogo/feign-pilot/releases/download/v1.0.0/FeignPilot-1.0.0.zip)** · [Latest release](https://github.com/fulogo/feign-pilot/releases/latest) · [SHA-256](https://github.com/fulogo/feign-pilot/releases/download/v1.0.0/SHA256SUMS.txt)
+
 ## Screenshots
 
 The OrderCenter example shows how to find a route and follow it to the service implementation. Screenshots are from FeignPilot 0.2.1. Available actions vary by version and settings.
@@ -25,7 +27,7 @@ Choose the last row to open `OrderServiceImpl.findById`.
 
 ## Install
 
-Build the ZIP as described below. A [GitHub Actions template](docs/build.yml.example) is included for maintainers to enable in .github/workflows/build.yml. Select **Settings → Plugins → ⚙ → Install Plugin from Disk** and choose the intact `FeignPilot-1.0.0.zip`. Enable Java support and wait for indexing.
+Download the plugin ZIP above. The GitHub Source code archives are for building from source. A [GitHub Actions template](docs/build.yml.example) is included for maintainers to enable in .github/workflows/build.yml. Select **Settings → Plugins → ⚙ → Install Plugin from Disk** and choose the intact `FeignPilot-1.0.0.zip`. Enable Java support and wait for indexing.
 
 ## Optional features
 

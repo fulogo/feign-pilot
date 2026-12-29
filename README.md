@@ -6,6 +6,8 @@
 
 一个面向 Java 项目的 IntelliJ IDEA 插件。在同一项目的不同模块间查找 Spring Cloud OpenFeign 和 Spring MVC 端点。
 
+**[下载 FeignPilot 1.0.0 ZIP](https://github.com/fulogo/feign-pilot/releases/download/v1.0.0/FeignPilot-1.0.0.zip)** · [最新版本](https://github.com/fulogo/feign-pilot/releases/latest) · [SHA-256](https://github.com/fulogo/feign-pilot/releases/download/v1.0.0/SHA256SUMS.txt)
+
 ## 效果预览
 
 以 OrderCenter 示例项目为例，从查找接口到定位业务实现。截图来自 FeignPilot 0.2.1，实际菜单会随版本和设置变化。
@@ -27,9 +29,9 @@
 
 ## 本地安装和使用
 
-按下文从源码构建。仓库附带 [GitHub Actions 构建示例](docs/build.yml.example)，可由有工作流写入权限的维护者将它保存到 .github/workflows/build.yml 后启用。
+下载上方插件 ZIP，无需解压或编译。请勿选择 GitHub 自动生成的 Source code 压缩包。仓库附带 [GitHub Actions 构建示例](docs/build.yml.example)，可由有工作流写入权限的维护者将它保存到 .github/workflows/build.yml 后启用。
 
-1. 在 IDEA 2026.2 或 2026.3 的 Settings → Plugins → ⚙ → Install Plugin from Disk 中选择 `build/distributions/FeignPilot-1.0.0.zip`，保留压缩格式。按 IDE 提示重启。
+1. 在 IDEA 2026.2 或 2026.3 的 Settings → Plugins → ⚙ → Install Plugin from Disk 中选择 `FeignPilot-1.0.0.zip`，保留压缩格式。按 IDE 提示重启。
 2. 打开 Java 工程并等待索引完成。左键点击蓝色双箭头跳转，点击复制图标复制当前方法的完整映射路径。单个目标直接处理，多个目标弹窗选择。
 3. 打开右侧 FeignPilot，输入 `GET /users` 等关键词，空格分隔多个条件。双击或按 Enter 定位。改动源码后点击「刷新」更新列表。
 4. 选中一行复制路径或 HTTP 请求，粘贴到 .http 文件。按需设置 baseUrl、变量和 JSON 请求体后再自行执行。无限定方法的映射默认生成 GET。插件不发请求、不记录请求历史、不上传源码。
