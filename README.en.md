@@ -4,6 +4,25 @@
 
 Navigate from a Java OpenFeign client to its Spring MVC controller and the service method it calls, across modules in the same IntelliJ IDEA project.
 
+## Screenshots
+
+The OrderCenter example shows how to find a route and follow it to the service implementation. Screenshots are from FeignPilot 0.2.1. Available actions vary by version and settings.
+
+![OrderClient in the editor and matching Spring MVC endpoints in the FeignPilot panel](docs/screenshots/0.2.1/endpoints.jpg)
+
+<details>
+<summary>Show the gutter menu and call chain</summary>
+
+Right-click the blue arrows beside `getOrder` to jump to the controller, inspect the call chain or copy the path.
+
+![FeignPilot gutter menu for OrderClient.getOrder](docs/screenshots/0.2.1/gutter-menu.jpg)
+
+Choose the last row to open `OrderServiceImpl.findById`.
+
+![Call chain from OrderClient to OrderServiceImpl](docs/screenshots/0.2.1/service-chain.jpg)
+
+</details>
+
 ## Install
 
 Build the ZIP as described below. A [GitHub Actions template](docs/build.yml.example) is included for maintainers to enable in .github/workflows/build.yml. Select **Settings → Plugins → ⚙ → Install Plugin from Disk** and choose the intact `FeignPilot-1.0.0.zip`. Enable Java support and wait for indexing.

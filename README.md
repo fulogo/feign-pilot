@@ -6,6 +6,25 @@
 
 一个面向 Java 项目的 IntelliJ IDEA 插件。在同一项目的不同模块间查找 Spring Cloud OpenFeign 和 Spring MVC 端点。
 
+## 效果预览
+
+以 OrderCenter 示例项目为例，从查找接口到定位业务实现。截图来自 FeignPilot 0.2.1，实际菜单会随版本和设置变化。
+
+![左侧 OrderClient 接口与右侧 FeignPilot 面板中的 Spring MVC 端点](docs/screenshots/0.2.1/endpoints.jpg)
+
+<details>
+<summary>展开查看右键菜单与调用链</summary>
+
+右键点击 `getOrder` 旁的蓝色双箭头，可以跳转到 Controller、查看调用链或复制路径。
+
+![OrderClient.getOrder 的右键菜单](docs/screenshots/0.2.1/gutter-menu.jpg)
+
+在调用链中选择最后一行，打开业务实现 `OrderServiceImpl.findById`。
+
+![从 OrderClient 到 OrderServiceImpl 的调用链](docs/screenshots/0.2.1/service-chain.jpg)
+
+</details>
+
 ## 本地安装和使用
 
 按下文从源码构建。仓库附带 [GitHub Actions 构建示例](docs/build.yml.example)，可由有工作流写入权限的维护者将它保存到 .github/workflows/build.yml 后启用。
