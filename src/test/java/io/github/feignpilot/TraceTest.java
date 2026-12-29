@@ -6,6 +6,49 @@ import java.util.*;
 
 final class TraceTest {
     static void run(PsiFileFactory factory) {
+        var lists = (PsiJavaFile) factory.createFileFromText("ListCase.java", JavaFileType.INSTANCE, """
+                @FeignClient("orders") interface Api {
+                    @GetMapping("/orders") int list(@RequestParam("ids") List<Long> ids);
+                }
+                @RestController class Handler {
+                    @GetMapping("/orders") int implicit(List<Long> ids) { return 0; }
+                    @GetMapping("/orders") int explicit(@RequestParam("ids") List<Long> ids) { return 0; }
+                    @GetMapping("/orders") int mismatch(List<String> ids) { return 0; }
+                }
+                """, 0, true);
+        var listApi = lists.getClasses()[0].getMethods()[0];
+        for (var handler : lists.getClasses()[1].getMethods()) {
+            var result = ContractCheck.compare(Mappings.read(listApi).getFirst(), listApi,
+                    Mappings.read(handler).getFirst(), handler);
+            if (handler.getName().equals("explicit") ? !result.isEmpty()
+                    : result.size() != 1 || !result.getFirst().contains("未显式绑定") || result.getFirst().contains("缺失")
+                    || (handler.getName().equals("mismatch") && !result.getFirst().contains("String")))
+                throw new AssertionError(result);
+        }
+        var orders = (PsiJavaFile) factory.createFileFromText("Orders.java", JavaFileType.INSTANCE, """
+                @FeignClient("orders") interface Orders {
+                    @GetMapping("/order/getById") int getById(@RequestParam("id") Long id);
+                    @GetMapping("/order/getByYarnOrderId") int getByYarnOrderId(@RequestParam("id") Long id);
+                }
+                @RestController @RequestMapping("/order") class OrderController {
+                    @GetMapping("/getById") int getByOrderId(Long id) { return 0; }
+                    @GetMapping("/getByYarnOrderId") int getByYarnOrderId(Long id) { return 0; }
+                    @GetMapping("/getById") int primitive(long id) { return 0; }
+                    @GetMapping("/getById") int renamed(Long orderId) { return 0; }
+                    @GetMapping("/getById") int wrong(String id) { return 0; }
+                    @GetMapping("/getById") int missing() { return 0; }
+                    @GetMapping("/getById") int header(@RequestHeader Long id) { return 0; }
+                }
+                """, 0, true);
+        var clients = orders.getClasses()[0].getMethods();
+        var handlers = orders.getClasses()[1].getMethods();
+        for (int i = 0; i < handlers.length; i++) {
+            var api = clients[i == 1 ? 1 : 0];
+            var handler = handlers[i];
+            var pairs = ContractCheck.inspect(api, new Route.Catalog(Mappings.read(handler)), r -> handler);
+            if (pairs.size() != 1 || ContractCheck.warnings(pairs).isEmpty() != (i < 3))
+                throw new AssertionError(handler.getName() + " " + pairs);
+        }
         var file = (PsiJavaFile) factory.createFileFromText("Check.java", JavaFileType.INSTANCE, """
                 @FeignClient("orders") interface Orders {
                     @GetMapping("/order/{id}")

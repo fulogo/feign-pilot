@@ -2,26 +2,58 @@
     <id>io.github.feignpilot</id>
     <name>FeignPilot</name>
     <vendor url="https://github.com/fulogo">FeignPilot</vendor>
-    <version>1.0.0</version>
+    <version>1.0.2</version>
     <idea-version since-build="262"/>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.java</depends>
     <description><![CDATA[
-      Navigate between Java Spring Cloud OpenFeign clients and Spring MVC controllers across project modules.
-      Search endpoints by HTTP method, path or Java name, copy paths and prepare HTTP Client requests locally.
-      Ctrl-click to navigate to Java service implementations, or inspect the call chain from the gutter menu.
-      <p>支持 Feign 与 Controller 双向跳转、业务实现定位、调用链、接口搜索、路径复制和 HTTP 请求模板。</p>
+        <p>Navigate between Java Spring Cloud OpenFeign clients, Spring MVC controllers and service implementations across modules in the same IntelliJ IDEA project.</p>
+        <ul>
+            <li>Click the blue arrows beside a method to open its matching endpoint. Ctrl-click to find a service implementation.</li>
+            <li>Shift-click a marker to copy the path. Right-click for navigation and HTTP Client request templates.</li>
+            <li>Search the FeignPilot tool window by HTTP method, path or Java name.</li>
+        </ul>
+        <p>Enable optional tools under <b>Settings → Tools → FeignPilot</b> to trace callers, compare endpoint declarations or generate a Feign interface from a controller.</p>
+        <p>Analysis runs locally. FeignPilot does not upload source code, collect telemetry or send HTTP requests.</p>
+        <p><b>中文使用指南</b></p>
+        <p>在同一项目的多个模块间查找 Java Feign 接口、Controller 和业务实现。在 FeignPilot 面板输入请求方式、路径或方法名即可搜索接口。</p>
+        <ul>
+            <li>点击蓝色双箭头，在 Feign 与 Controller 之间跳转。Ctrl + 左键查找业务实现。</li>
+            <li>点击复制图标或按住 Shift 点击图标，复制包含类级前缀的路径。右键可复制 HTTP 请求模板。</li>
+            <li>在 <b>设置 → 工具 → FeignPilot</b> 按需开启调用方追踪、接口一致性检查和 Feign 接口生成等功能。</li>
+        </ul>
+        <p>插件在本机分析代码，不上传源码、不收集遥测数据、不发送 HTTP 请求。</p>
+        <p><a href="https://github.com/fulogo/feign-pilot">GitHub · 源码与文档</a> | <a href="https://github.com/fulogo/feign-pilot/issues">Report an issue · 反馈问题</a> | Apache License 2.0</p>
     ]]></description>
     <change-notes><![CDATA[
-        <p>1.0.0 keeps basic navigation and path copying ready to use. Enable optional features individually in Settings → Tools → FeignPilot. Advanced analysis is off by default.</p>
-        <p>在设置 → 工具 → FeignPilot 按需开启扩展功能。支持一键关闭全部扩展。</p>
-        <p>Generate Feign clients from controllers, switch local request environments and inspect endpoint change impact across Java callers.</p>
-        <p>Explore multi-level Java and Feign calls in a navigable tree. Copy text or Mermaid, compare HTTP contracts and enable optional gutter warnings.</p>
-        <p>Preview endpoint summaries, search by Chinese descriptions, list Java callers of Feign methods and prioritize matching service names.</p>
-        <p>Navigate from service methods to directly calling controllers and matching Feign clients using the purple arrow. Shift-click to copy HTTP paths.</p>
-        <p>Show path copy actions while routes and direct implementations are matched in the background. Reuse unchanged literal mappings.</p>
-        <p>Click an unlinked endpoint to copy its path, or Shift-click any marker. Copy HTTP methods and request templates from the gutter menu.</p>
-        <p>Choose copy icons, directional arrows or hidden markers under Settings → Tools → FeignPilot.</p>
+        <p><b>FeignPilot 1.0.2 · Spring MVC parameter checks</b></p>
+        <ul>
+            <li>Recognize unannotated scalar query parameters and equivalent primitive and boxed types.</li>
+            <li>Distinguish missing parameters from unannotated collections. For example, List&lt;Long&gt; ids now prompts a binding check instead of a missing-parameter warning.</li>
+        </ul>
+        <p><b>1.0.2 · 接口一致性检查修复</b></p>
+        <ul>
+            <li>识别 Controller 中省略 @RequestParam 的常见简单类型，兼容 long 与 Long 等对应类型。</li>
+            <li>同名集合参数未显式绑定时提示核对 @RequestParam，不再误报参数缺失。保留类型不一致和确实缺参的警告。</li>
+        </ul>
+        <p><b>Since 1.0.0 · 主要功能</b></p>
+        <p>Basic navigation and copying work out of the box. On new installations, all 11 optional features are off. Enable them in <b>Settings → Tools → FeignPilot</b>.</p>
+        <ul>
+            <li>Follow service methods back to controllers, find Feign callers and copy call trees as Mermaid.</li>
+            <li>Preview endpoint details, search Chinese descriptions and prioritize matching service names.</li>
+            <li>Compare HTTP declarations, flag differences and review callers affected by a change.</li>
+            <li>Generate Feign interfaces and switch base URLs for copied requests.</li>
+            <li>Copy paths while matching runs in the background. Updated icons improve contrast in dark themes.</li>
+        </ul>
+        <p><b>中文更新说明</b></p>
+        <p>基础跳转与复制开箱即用。新安装默认关闭 11 项扩展，请在 <b>设置 → 工具 → FeignPilot</b> 中勾选需要的功能。</p>
+        <ul>
+            <li>从 Service 反查 Controller，定位 Feign 调用方，查看多层调用链并复制 Mermaid 图表代码。</li>
+            <li>悬浮预览接口详情，支持中文描述搜索和同路径候选按服务名排序。</li>
+            <li>对比接口声明，可选黄色警告。通过变更前快照查找受影响的调用方。</li>
+            <li>从 Controller 生成 Feign 接口，按环境切换请求模板的基础地址。</li>
+            <li>后台匹配期间也能复制路径，并优化了深色主题图标。</li>
+        </ul>
     ]]></change-notes>
     <extensions defaultExtensionNs="com.intellij">
         <applicationConfigurable parentId="tools" id="io.github.feignpilot.settings"

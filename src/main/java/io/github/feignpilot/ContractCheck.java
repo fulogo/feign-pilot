@@ -9,10 +9,27 @@ import java.util.function.Function;
 final class ContractCheck {
     record Comparison(Route source, Route target, PsiMethod method, List<String> differences) {}
 
+    private static final Map<String,String> SCALARS = Map.of(
+            "Long", "long", "Integer", "int", "Short", "short", "Byte", "byte",
+            "Boolean", "boolean", "Character", "char", "Float", "float", "Double", "double",
+            "String", "java.lang.String");
+
+    private static String scalar(String type) {
+        String name = type.startsWith("java.lang.") ? type.substring(10) : type;
+        return SCALARS.getOrDefault(name, type);
+    }
+
     static Map<String,String> parameters(PsiMethod method) {
         Map<String,String> values = new LinkedHashMap<>();
         var reader = new Mappings();
+        var owner = method.getContainingClass();
+        boolean mvc = owner != null && Mappings.find(owner, "Controller", "RestController") != null;
         for (var parameter : method.getParameterList().getParameters()) {
+            if (mvc && parameter.getAnnotations().length == 0) {
+                String type = parameter.getType().getCanonicalText();
+                if (SCALARS.containsValue(scalar(type))) values.put("RequestParam " + parameter.getName(), type);
+                continue;
+            }
             for (String kind : List.of("RequestParam", "PathVariable", "RequestBody")) {
                 var annotation = Mappings.find(parameter, kind);
                 if (annotation == null) continue;
@@ -38,6 +55,19 @@ final class ContractCheck {
         for (var key : keys) {
             var a = left.getOrDefault(key, "缺失");
             var b = right.getOrDefault(key, "缺失");
+            if (key.startsWith("RequestParam ") && !right.containsKey(key)) {
+                String name = key.substring("RequestParam ".length());
+                var parameter = Arrays.stream(to.getParameterList().getParameters())
+                        .filter(p -> name.equals(p.getName()) && p.getAnnotations().length == 0)
+                        .findFirst().orElse(null);
+                if (parameter != null) {
+                    String actual = parameter.getType().getCanonicalText();
+                    String types = a.equals(actual) ? actual : a + " → " + actual;
+                    issues.add(key + "　" + types + " · Controller 已声明参数，未显式绑定，请核对 @RequestParam(\"" + name + "\")");
+                    continue;
+                }
+            }
+            if (key.startsWith("RequestParam ") && scalar(a).equals(scalar(b))) continue;
             if (!a.equals(b)) issues.add(key + "　" + a + " → " + b);
         }
         if (from.getReturnType() != null && to.getReturnType() != null) {

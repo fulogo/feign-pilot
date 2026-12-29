@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Distinguish unannotated MVC collections from missing query parameters and show type differences when present.
+- Recognize common implicit scalar query parameters and equivalent primitive and boxed types.
+- Add regression coverage for matching paths with different Java method names, missing bindings, headers and collection element types.
+
 ## 1.0.0
 
 - Make features introduced in 0.4–0.7 opt-in with eleven controls and a single action to disable them.

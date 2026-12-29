@@ -132,6 +132,9 @@ public class PsiTest {
             com.intellij.core.CoreApplicationEnvironment.registerExtensionPoint(
                     app.getApplication().getExtensionArea(), "com.intellij.smartPointer.anchorProvider",
                     com.intellij.psi.impl.smartPointers.SmartPointerAnchorProvider.class);
+            com.intellij.core.CoreApplicationEnvironment.registerExtensionPoint(
+                    project.getExtensionArea(), "com.intellij.jvm.elementProvider",
+                    com.intellij.lang.jvm.facade.JvmElementProvider.class);
             TraceTest.run(PsiFileFactory.getInstance(project));
             ReleaseTest.run(PsiFileFactory.getInstance(project));
             benchmark(PsiFileFactory.getInstance(project));
